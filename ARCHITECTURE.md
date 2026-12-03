@@ -122,6 +122,20 @@ Why not Spotify's own Smart Shuffle: the web player's `smartShuffle` query only 
 empty until a Spotify client has *played* the list with Smart Shuffle on; the catalogue browser never plays, so its
 recommendations are not reachable through learned queries. Nothing is written to the Spotify account.
 
+**Wrapped** (`GET /api/wrapped?year&tz`, `library/wrapped.ts`, web `pages/Wrapped.tsx`, Android `WrappedScreen`).
+A yearly recap like Spotify's, built from the user's own listening in Reddify: every song that played 30 s
+(`POST /api/tracks/:id/played`, both clients) is a row in `listens` (full history, migration 6, backfilled from `plays`;
+the same song reported twice within 30 s counts once). It reports minutes (from the songs' lengths), plays, distinct
+songs/artists (main artist), top 100 songs, top 10 artists, top 5 albums, minutes per month, plays per local hour, the
+biggest day, the longest daily streak, the first song of the year and a "listening personality" (loyalist ≥ 30 % one
+artist, replayer ≥ 10 % one song, night owl / early bird ≥ 30 % of plays at those hours, explorer ≥ 80 % distinct, else
+all-rounder; needs 20 plays). `tz` (minutes east of UTC) makes year bounds, days and hours local. Artist photos: the top
+5 artists' `queryArtistOverview` (cached) within a 4 s budget, else the cover of their most-played song. Only the
+signed-in user's own listens are read. The clients show a page (stats, personality, top artists/songs/albums, charts,
+"Play top songs", "Save as playlist" = `POST /api/playlists` with the top ids) and full-screen story slides; a Home
+banner appears in December (and to 15 January for the previous year). Spotify's own Wrapped is not used: it only
+covers what the Spotify account played, and Reddify never plays there.
+
 **Casting.** Web: Google Cast sender SDK (Chrome only, loaded from gstatic). Android: Cast framework, "mirroring"
 (local ExoPlayer runs muted, track changes / play / pause / seek are repeated on the Chromecast). Both use
 `POST /api/tracks/:id/cast` → `https://<origin>/cast/<trackId>.<exp>.<uid>.<hmac>`: a 12-hour capability for one
@@ -223,7 +237,7 @@ internet (the site is public), a malicious web page (CSRF), a curious household 
 
 `users`, `sessions`, `settings` (instance mode, `audio_source`), `ops` (learned queries), `tracks` (metadata), `files` (library:
 ready/failed, path, size, mime, `source` = youtube|spotify, match), `library_tracks` (which songs are in whose library,
-migration 5, backfilled from `plays`), `plays`, `likes`, `playlists` + `playlist_tracks` (own playlists, migration 2), `library_hidden` (Spotify items removed from Your Library in Reddify only, migration 4), `audit` (180 days),
+migration 5, backfilled from `plays`), `plays`, `likes`, `playlists` + `playlist_tracks` (own playlists, migration 2), `library_hidden` (Spotify items removed from Your Library in Reddify only, migration 4), `listens` (full listening history for Wrapped, migration 6), `audit` (180 days),
 `tracks_fts` (contentless FTS5 for offline search). Migrations append-only.
 
 ## 7. Deployment

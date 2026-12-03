@@ -141,6 +141,17 @@ const MIGRATIONS: string[] = [
     SELECT p.user_id, p.track_id, p.played_at FROM plays p
     WHERE EXISTS (SELECT 1 FROM files f WHERE f.track_id = p.track_id AND f.status = 'ready');
   `,
+  // 6: the full listening history for Wrapped (plays keeps only the last 500 per user for "Recently played").
+  // One row per song that played for 30 s; backfilled from the plays that already exist.
+  `
+  CREATE TABLE listens (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    track_id TEXT NOT NULL,
+    played_at INTEGER NOT NULL
+  );
+  CREATE INDEX listens_user ON listens(user_id, played_at);
+  INSERT INTO listens (user_id, track_id, played_at) SELECT user_id, track_id, played_at FROM plays;
+  `,
 ];
 
 export function openDb(dataDir: string): DB {

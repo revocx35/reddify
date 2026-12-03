@@ -31,6 +31,7 @@ function SideLibrary() {
     { to: '/collection/liked', name: 'Liked Songs', sub: `Playlist • ${lib?.liked ?? 0} songs`, icon: 'heartFill' },
     { to: '/collection/downloads', name: 'Library', sub: `Downloaded • ${lib?.downloaded ?? 0} songs`, icon: 'downloaded' },
     { to: '/collection/recent', name: 'Recently played', sub: 'Your history', icon: 'clock' },
+    { to: '/wrapped', name: 'Wrapped', sub: 'Your year in music', icon: 'sparkle' },
   ];
   const sp = (lib?.playlists ?? []).map((c: Card) => ({ to: `/${c.kind}/${c.id}`, name: c.name, sub: c.subtitle, icon: 'music', img: c.image, round: c.kind === 'artist', card: c }));
   return (

@@ -8,6 +8,7 @@ import { registerCatalogRoutes } from '../api/catalog.js';
 import { registerPlaybackRoutes } from '../api/playback.js';
 import { registerPlaylistRoutes } from '../api/playlists.js';
 import { registerSpotifyRoutes } from '../api/spotify.js';
+import { registerWrappedRoutes } from '../api/wrapped.js';
 import { Sessions } from '../auth/sessions.js';
 import { Throttle } from '../auth/throttle.js';
 import type { Config } from '../config.js';
@@ -133,6 +134,7 @@ export async function makeApp(over: Partial<Config> = {}, dl: Partial<Downloader
   registerPlaybackRoutes(app, ctx);
   registerPlaylistRoutes(app, ctx);
   registerSpotifyRoutes(app, ctx);
+  registerWrappedRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
   await app.ready();
   return { app, ctx, spotify, dir };

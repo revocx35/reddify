@@ -52,6 +52,7 @@ export function HomePage() {
         {greetingNow()}
         {me ? `, ${me.displayName}` : ''}
       </h1>
+      <WrappedBanner />
       {quick.length ? (
         <div className="quick-grid">
           {quick.map((c) => (
@@ -67,6 +68,28 @@ export function HomePage() {
       ))}
       {!data.sections.length ? <p className="muted center-pad">Nothing here yet. Search for a song to start.</p> : null}
     </div>
+  );
+}
+
+/** Wrapped season (December, and the first half of January for last year): a banner on Home. */
+export function wrappedSeason(now = new Date()): number | null {
+  if (now.getMonth() === 11) return now.getFullYear();
+  if (now.getMonth() === 0 && now.getDate() <= 15) return now.getFullYear() - 1;
+  return null;
+}
+
+function WrappedBanner() {
+  const year = wrappedSeason();
+  if (year === null) return null;
+  return (
+    <Link to={year === new Date().getFullYear() ? '/wrapped' : `/wrapped?year=${year}`} className="wrapped-banner">
+      <Icon name="sparkle" size={28} />
+      <span>
+        <strong>Your {year} Wrapped is here</strong>
+        <span className="wb-sub">Your top songs, artists and listening personality</span>
+      </span>
+      <Icon name="forward" size={20} />
+    </Link>
   );
 }
 
@@ -457,6 +480,13 @@ export function CollectionPage() {
           </div>
           <div className="card-title">Recently played</div>
           <div className="card-sub">Your history</div>
+        </Link>
+        <Link to="/wrapped" className="card liked-card">
+          <div className="liked-art wrapped">
+            <Icon name="sparkle" size={48} />
+          </div>
+          <div className="card-title">Wrapped</div>
+          <div className="card-sub">Your year in music</div>
         </Link>
         <Link to="/collection/spotify" className="card liked-card">
           <div className="liked-art spotify">

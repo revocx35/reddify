@@ -150,6 +150,68 @@ export interface SmartShuffleResponse {
   offline: boolean;
 }
 
+/**
+ * GET /api/wrapped?year=YYYY&tz=<minutes east of UTC>: the user's year in music, built from what they played in
+ * Reddify (a song counts once it played 30 s, like Spotify). Not Spotify's own Wrapped: that one only knows what the
+ * Spotify account played, and Reddify never plays on Spotify.
+ */
+export interface WrappedResponse {
+  year: number;
+  /** Years with at least one play (newest first); the current year is always listed. */
+  years: number[];
+  /** Total listening time, from the songs' lengths. */
+  minutes: number;
+  plays: number;
+  /** Different songs / artists played. */
+  songs: number;
+  artists: number;
+  topTracks: WrappedTrack[];
+  topArtists: WrappedArtist[];
+  topAlbums: WrappedAlbum[];
+  /** Minutes per month (12 entries, January first). */
+  months: number[];
+  /** Plays per hour of the day in the user's time zone (24 entries). */
+  hours: number[];
+  /** The day with the most listening (local date YYYY-MM-DD). */
+  topDay: { date: string; minutes: number } | null;
+  /** Most consecutive days with at least one play. */
+  longestStreak: number;
+  /** The first song played this year. */
+  firstTrack: Track | null;
+  personality: WrappedPersonality;
+}
+
+export interface WrappedTrack {
+  track: Track;
+  plays: number;
+}
+
+export interface WrappedArtist {
+  artist: ArtistRef;
+  plays: number;
+  minutes: number;
+  /** Artist photo from Spotify when reachable, else the cover of their most-played song. */
+  image: string | null;
+  /** A song of theirs, for the offline cover fallback (/api/cover/<id>). */
+  trackId: string;
+}
+
+export interface WrappedAlbum {
+  album: AlbumRef;
+  artist: string;
+  cover: string | null;
+  trackId: string;
+  plays: number;
+}
+
+export type WrappedPersonalityId = 'loyalist' | 'repeater' | 'night-owl' | 'early-bird' | 'explorer' | 'all-rounder';
+
+export interface WrappedPersonality {
+  id: WrappedPersonalityId;
+  name: string;
+  description: string;
+}
+
 export interface PrepareResponse {
   id: string;
   status: FileStatus;

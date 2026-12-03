@@ -23,6 +23,7 @@ import type {
   Track,
   TrackPage,
   VncCredentials,
+  WrappedResponse,
 } from '../../../shared/api';
 
 export class ApiError extends Error {
@@ -115,6 +116,7 @@ export const api = {
   spotifyLiked: (offset: number) => get<TrackPage>(`/api/library/spotify-liked?offset=${offset}`),
   downloads: (q: string, offset: number) => get<TrackPage>(`/api/library/downloads?q=${enc(q)}&offset=${offset}`),
   recent: () => get<Track[]>('/api/library/recent'),
+  wrapped: (year: number, tz: number) => get<WrappedResponse>(`/api/wrapped?year=${year}&tz=${tz}`),
 
   // own playlists
   myPlaylists: () => get<MyPlaylist[]>('/api/playlists'),

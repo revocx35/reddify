@@ -10,13 +10,13 @@ authentik. Read [ARCHITECTURE.md](ARCHITECTURE.md) first (design, data flow, thr
 |---|---|
 | `shared/api.d.ts` | HTTP API contract (types). Change it first, then server, web, and `core/.../Models.kt` in revocx35/reddify_android |
 | `server/src/spotify/` | `session.ts` (CDP, learning ops/headers, in-page fetch, login tab, cookie import, pool), `parse.ts` (pathfinder → models), `catalog.ts` (queries + cache + offline fallbacks), `cdp.ts`, `chromium.ts` (manager client) |
-| `server/src/library/` | `matcher.ts` (YouTube Music candidate scoring), `downloader.ts` (ytm.py + yt-dlp, jobs, covers), `stream.ts` (Range, growing-file reader) |
+| `server/src/library/` | `matcher.ts` (YouTube Music candidate scoring), `downloader.ts` (ytm.py + yt-dlp, jobs, covers), `stream.ts` (Range, growing-file reader), `wrapped.ts` (Wrapped: year stats from `listens`, pure) |
 | `server/py/ytm.py` | ytmusicapi search helper (argv in, JSON out) |
 | `server/src/auth/`, `api/auth.ts` | argon2id, throttle, TOTP, sessions, OIDC + JWT verifier, provisioning |
 | `server/src/http/server.ts` | Fastify, auth resolution, CSRF/origin checks, headers, static web |
-| `server/src/api/` | routes: auth, catalog, playback (+ cast), playlists (the users' own, private), spotify (+ VNC bridge), admin |
+| `server/src/api/` | routes: auth, catalog, playback (+ cast), playlists (the users' own, private), spotify (+ VNC bridge), admin, wrapped (`GET /api/wrapped`) |
 | `server/src/__fixtures__/` | real pathfinder answers (2026-11-06) the parser tests pin |
-| `web/src/` | React UI: `pages/Layout.tsx` (sidebar, player bar, queue, mobile nav, now playing), `pages/Browse.tsx`, `pages/MyPlaylist.tsx` (own playlists), `pages/Settings.tsx`, `player/player.ts` (queue, autoplay, prefetch, Media Session), `player/cast.ts`, `player/playlists.ts`, `player/library.ts` (Your Library + edit mode) + `components/toast.tsx` |
+| `web/src/` | React UI: `pages/Layout.tsx` (sidebar, player bar, queue, mobile nav, now playing), `pages/Browse.tsx`, `pages/MyPlaylist.tsx` (own playlists), `pages/Settings.tsx`, `pages/Wrapped.tsx` (page + story slides), `player/player.ts` (queue, autoplay, prefetch, Media Session), `player/cast.ts`, `player/playlists.ts`, `player/library.ts` (Your Library + edit mode) + `components/toast.tsx` |
 | `web/src/player/player.test.ts` | player unit tests (jsdom, API mocked): Smart Shuffle mixing/removal, stale answers |
 | `chromium/` | Chromium image + Go manager (shared design with tiktok_logger/insta_logger), `policies.json` = Spotify allowlist |
 | `scripts/setup.sh` | writes `.env`; `scripts/gen-android-icons.py` regenerates the Android client's icons from `web/src/components/Icon.tsx` (expects `../reddify_android`) |
@@ -24,7 +24,7 @@ authentik. Read [ARCHITECTURE.md](ARCHITECTURE.md) first (design, data flow, thr
 ## Commands
 
 ```bash
-cd server && npm ci && npm test && npx tsc --noEmit          # 52 tests (vitest)
+cd server && npm ci && npm test && npx tsc --noEmit          # 59 tests (vitest)
 cd web && npm ci && npx tsc --noEmit && npm test && npm run build   # 2 tests (player: Smart Shuffle)
 cd capture && npm ci && npm test && npx tsc -p tsconfig.json --noEmit   # 29 tests (Spotify audio engine)
 cd chromium/manager && go test ./...
@@ -85,3 +85,8 @@ in this repo.
 - Shelves (`.shelf-row`) give each card a fixed share of the row from a container-query column count (2…12). Never `minmax(…, 1fr)` there: a shelf with two cards then blows them up to half of an ultrawide screen.
 - authentik users' display name is their authentik **username** (`preferred_username`), re-synced at every sign-in; authentik's `name` is often a placeholder ("authentik Default Admin").
 - Smart Shuffle is **not** Spotify's Smart Shuffle context: the `smartShuffle` pathfinder query answers `uri: ""` until a Spotify client has played the list with it, and Reddify's catalogue browser never plays. It is built from `internalLinkRecommenderTrack` (seeded from the playing list). Don't try to get the real one by playing in the catalogue browser (never-do list) or by minting spclient calls.
+- Wrapped is **Reddify's own**, built from the `listens` table (every song that played 30 s, full history; `plays`
+  keeps only the last 500 for "Recently played"). It is not Spotify's Wrapped: that only knows what the Spotify account
+  played, and Reddify never plays on Spotify — don't try to fetch spotify.com/wrapped or mint calls for it. The only
+  Spotify call is the top artists' photos (best effort, 4 s budget). Clients send `tz` (minutes east of UTC) so hours,
+  days and the year bounds are local. "Save as playlist" reuses `POST /api/playlists` with the top song ids.

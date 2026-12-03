@@ -20,6 +20,7 @@ import { Layout } from './pages/Layout';
 import { MyPlaylistPage } from './pages/MyPlaylist';
 import { ChangePasswordPage, LoginPage } from './pages/Login';
 import { SettingsPage } from './pages/Settings';
+import { WrappedPage } from './pages/Wrapped';
 import { AuthProvider, useAuth } from './state';
 import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/500.css';
@@ -71,6 +72,7 @@ const router = createBrowserRouter([
           { path: '/collection/spotify', element: <SpotifyLikedPage /> },
           { path: '/collection/downloads', element: <DownloadsPage /> },
           { path: '/collection/recent', element: <RecentPage /> },
+          { path: '/wrapped', element: <WrappedPage /> },
           { path: '/settings', element: <SettingsPage /> },
           { path: '/settings/:tab', element: <SettingsPage /> },
           { path: '*', element: <NotFoundPage /> },

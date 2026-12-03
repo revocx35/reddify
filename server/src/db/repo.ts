@@ -436,6 +436,11 @@ export class Repo {
     const now = Date.now();
     this.db.transaction(() => {
       this.db.prepare('INSERT INTO plays (user_id, track_id, played_at) VALUES (?,?,?)').run(userId, trackId, now);
+      // Full history for Wrapped. A client that reports the same song twice within 30 s counted it once.
+      const dup = this.db
+        .prepare('SELECT 1 FROM listens WHERE user_id = ? AND track_id = ? AND played_at > ? LIMIT 1')
+        .get(userId, trackId, now - 30_000);
+      if (!dup) this.db.prepare('INSERT INTO listens (user_id, track_id, played_at) VALUES (?,?,?)').run(userId, trackId, now);
       this.db.prepare('UPDATE files SET last_played = ?, play_count = play_count + 1 WHERE track_id = ?').run(now, trackId);
       // Keep the last 500 plays per user.
       this.db
@@ -454,6 +459,27 @@ export class Repo {
       )
       .all(userId, limit) as TrackRow[];
     return this.markCached(rows.map((r) => rowToTrack(r, false)), scope);
+  }
+
+  /** The user's listens in [from, to) with the songs' metadata, oldest first (for Wrapped). */
+  listens(userId: number, from: number, to: number): { track: Track; playedAt: number }[] {
+    const rows = this.db
+      .prepare(
+        `SELECT t.*, l.played_at AS played_at_ms FROM listens l JOIN tracks t ON t.id = l.track_id
+         WHERE l.user_id = ? AND l.played_at >= ? AND l.played_at < ? ORDER BY l.played_at`,
+      )
+      .all(userId, from, to) as (TrackRow & { played_at_ms: number })[];
+    return rows.map((r) => ({ track: rowToTrack(r, false), playedAt: r.played_at_ms }));
+  }
+
+  /** Years (in the given UTC offset) in which the user played something. */
+  listenYears(userId: number, tzMinutes: number): number[] {
+    const rows = this.db
+      .prepare(
+        `SELECT DISTINCT CAST(strftime('%Y', (played_at + ?) / 1000, 'unixepoch') AS INTEGER) AS y FROM listens WHERE user_id = ?`,
+      )
+      .all(tzMinutes * 60_000, userId) as { y: number }[];
+    return rows.map((r) => r.y);
   }
 
   like(userId: number, trackId: string, on: boolean): void {

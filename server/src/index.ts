@@ -5,6 +5,7 @@ import { registerCatalogRoutes } from './api/catalog.js';
 import { registerPlaybackRoutes } from './api/playback.js';
 import { registerPlaylistRoutes } from './api/playlists.js';
 import { registerSpotifyRoutes } from './api/spotify.js';
+import { registerWrappedRoutes } from './api/wrapped.js';
 import { AppTokenVerifier, OidcClient } from './auth/oidc.js';
 import { Sessions } from './auth/sessions.js';
 import { Throttle } from './auth/throttle.js';
@@ -57,6 +58,7 @@ async function main(): Promise<void> {
   registerPlaybackRoutes(app, ctx);
   registerPlaylistRoutes(app, ctx);
   registerSpotifyRoutes(app, ctx);
+  registerWrappedRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
   setInterval(() => sessions.prune(), 3600_000).unref();
   await app.listen({ port: config.port, host: config.host });
