@@ -69,6 +69,8 @@ in this repo.
   (`/api/stream/:id`) stays shared for any known track id.
 - Home track cards have no duration: the server fetches `getTrack` before matching audio.
 - `GrowingFileReader` must serialise reads (concurrent `_read` duplicated bytes once).
+- An outdated yt-dlp fails *sometimes*, not always: 2026.10.26 got "HTTP Error 403" on about 1 download in 5 (same
+  videos, 2027-01-01) while 2026.12.12 got none in 22. Compare versions over ~20 downloads before ruling it out.
 - yt-dlp reports `ext size` before it solves the JS challenge; the first audio bytes arrive ~4 s later.
 - A track that YouTube Music cannot match fails for 10 minutes (status `failed`), then may be retried.
 - Robolectric hands Media3's MediaController a null ComponentName: `PlayerConnection` does not connect under Robolectric.

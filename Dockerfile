@@ -30,7 +30,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 # yt-dlp changes often to keep up with YouTube: bump YTDLP_VERSION and rebuild when downloads start failing.
-ARG YTDLP_VERSION=2026.10.26
+ARG YTDLP_VERSION=2026.12.12
 ARG YTMUSICAPI_VERSION=1.11.1
 ARG DENO_VERSION=2.9.8
 RUN python3 -m venv /opt/py \
